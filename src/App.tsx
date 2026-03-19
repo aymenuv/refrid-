@@ -1,503 +1,449 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Shield, 
-  Network, 
-  Zap, 
-  Flame, 
-  CheckCircle2, 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Menu, 
-  X, 
-  ArrowRight,
-  Cctv,
-  Lock,
-  Wifi,
-  Server,
-  Cpu,
-  Sun,
-  Clock,
-  Award,
-  Wrench
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ContainerScroll } from './components/ui/container-scroll-animation';
-import { AuroraBackground } from './components/ui/aurora-background';
-import { LampContainer } from './components/ui/lamp';
+import { motion } from "motion/react";
+import { Snowflake, ShieldCheck, Factory, Zap, Truck, Headphones, ChevronDown, Menu, X, ArrowRight, Globe } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { HeroGeometric } from "@/components/ui/shape-landing-hero";
+import { HeroSection } from "@/components/ui/hero-section-shadcnui";
+import { useTranslation } from "react-i18next";
 
 // --- Components ---
 
-const Navbar = () => {
+const LanguageSwitcher = () => {
+  const { i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = [
-    { name: 'Home', href: '#' },
-    { name: 'Services', href: '#services' },
-    { name: 'Why Us', href: '#why-us' },
-    { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
+  const languages = [
+    { code: 'en', name: 'English', flag: '🇺🇸' },
+    { code: 'fr', name: 'Français', flag: '🇫🇷' },
+    { code: 'ar', name: 'العربية', flag: '🇩🇿' }
   ];
 
+  const currentLang = languages.find(l => l.code === i18n.language) || languages[0];
+
   return (
-    <nav className={`fixed w-full z-[100] transition-all duration-300 ${scrolled ? 'bg-slate-950/95 backdrop-blur-md py-3 shadow-lg' : 'bg-slate-950/20 backdrop-blur-sm py-5'}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
-          <div className="flex items-center">
-            <div className="flex flex-col">
-              <span className="text-2xl font-bold tracking-tighter text-white">
-                NGT <span className="text-blue-500">MEZIANI</span>
-              </span>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-medium leading-none">
-                New Génération Technologie
-              </span>
-            </div>
-          </div>
+    <div className="relative">
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-sm font-medium"
+      >
+        <Globe className="w-4 h-4" />
+        <span>{currentLang.name}</span>
+      </button>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-slate-300 hover:text-blue-400 transition-colors"
-              >
-                {link.name}
-              </a>
-            ))}
-            <a
-              href="#contact"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full text-sm font-semibold transition-all shadow-lg shadow-blue-900/20"
+      {isOpen && (
+        <div className="absolute top-full mt-2 right-0 bg-brand-dark border border-white/10 rounded-xl overflow-hidden shadow-2xl z-50 min-w-[140px]">
+          {languages.map((lang) => (
+            <button
+              key={lang.code}
+              onClick={() => {
+                i18n.changeLanguage(lang.code);
+                setIsOpen(false);
+              }}
+              className={`w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-white/5 transition-colors ${i18n.language === lang.code ? 'text-brand-blue bg-brand-blue/5' : 'text-white/70'}`}
             >
-              Request a Quote
-            </a>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button onClick={() => setIsOpen(!isOpen)} className="text-white p-2">
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
+              <span>{lang.flag}</span>
+              <span>{lang.name}</span>
             </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const Navbar = () => {
+  const { t } = useTranslation();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-brand-dark/80 backdrop-blur-md py-4 border-b border-white/5" : "bg-transparent py-6"}`}>
+      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <div className="w-10 h-10 bg-brand-blue rounded-lg flex items-center justify-center">
+            <Snowflake className="text-white w-6 h-6" />
           </div>
+          <span className="text-2xl font-bold tracking-tighter text-white font-display">REFRID</span>
+        </div>
+        
+        <div className="hidden md:flex items-center gap-8">
+          {["services", "industries", "whyUs", "projects", "faq"].map((key) => (
+            <a key={key} href={`#${key.toLowerCase()}`} className="text-sm font-medium text-white/70 hover:text-brand-blue transition-colors">
+              {t(`nav.${key}`)}
+            </a>
+          ))}
+          <LanguageSwitcher />
+          <button className="bg-brand-blue hover:bg-brand-blue/90 text-white px-5 py-2 rounded-full text-sm font-semibold transition-all">
+            {t('nav.quote')}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-4 md:hidden">
+          <LanguageSwitcher />
+          <button className="text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X /> : <Menu />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Nav */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-slate-900 border-b border-slate-800"
-          >
-            <div className="px-4 pt-2 pb-6 space-y-1">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsOpen(false)}
-                  className="block px-3 py-4 text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg"
-                >
-                  {link.name}
-                </a>
-              ))}
-              <div className="pt-4">
-                <a
-                  href="#contact"
-                  onClick={() => setIsOpen(false)}
-                  className="block w-full text-center bg-blue-600 text-white px-5 py-3 rounded-lg text-base font-semibold"
-                >
-                  Request a Quote
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden absolute top-full left-0 right-0 bg-brand-dark border-b border-white/10 p-6 flex flex-col gap-4 animate-in fade-in slide-in-from-top-5">
+          {["services", "industries", "whyUs", "projects", "faq"].map((key) => (
+            <a key={key} href={`#${key.toLowerCase()}`} className="text-lg font-medium text-white/70" onClick={() => setMobileMenuOpen(false)}>
+              {t(`nav.${key}`)}
+            </a>
+          ))}
+          <button className="bg-brand-blue text-white px-5 py-3 rounded-xl text-center font-semibold">
+            {t('nav.quote')}
+          </button>
+        </div>
+      )}
     </nav>
   );
 };
 
-const ServiceCard = ({ icon: Icon, title, items, colorClass }) => (
-  <motion.div 
-    whileHover={{ y: -5 }}
-    className="bg-slate-900/50 border border-slate-800 p-8 rounded-2xl hover:border-blue-500/50 transition-all group"
-  >
-    <div className={`w-14 h-14 rounded-xl flex items-center justify-center mb-6 transition-colors ${colorClass}`}>
-      <Icon size={28} className="text-white" />
-    </div>
-    <h3 className="text-xl font-bold text-white mb-4">{title}</h3>
-    <ul className="space-y-3">
-      {items.map((item, idx) => (
-        <li key={idx} className="flex items-start text-slate-400 text-sm">
-          <CheckCircle2 size={16} className="text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
-          {item}
-        </li>
-      ))}
-    </ul>
-  </motion.div>
-);
+const Logos = () => {
+  const { t } = useTranslation();
+  const industries = [
+    t('industries.agriculture'),
+    t('industries.foodIndustry'),
+    t('industries.hospitals'),
+    t('industries.hotels'),
+    t('industries.retail'),
+    t('industries.pharma')
+  ];
+  return (
+    <section className="py-12 border-y border-white/5 bg-white/[0.01]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="flex flex-wrap justify-center md:justify-between items-center gap-8 opacity-30 grayscale hover:grayscale-0 transition-all duration-500">
+          {industries.map((name) => (
+            <span key={name} className="text-xl font-bold tracking-tighter font-display uppercase italic">{name}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
 
-const Feature = ({ icon: Icon, title, desc }) => (
-  <div className="flex items-start space-x-4">
-    <div className="bg-blue-600/10 p-3 rounded-lg">
-      <Icon size={24} className="text-blue-500" />
-    </div>
-    <div>
-      <h4 className="text-lg font-bold text-white mb-1">{title}</h4>
-      <p className="text-slate-400 text-sm leading-relaxed">{desc}</p>
-    </div>
-  </div>
-);
+const ServicesBento = () => {
+  const { t } = useTranslation();
+  return (
+    <section id="services" className="py-24 lg:py-32">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
+            {t('services.title')} <br />
+            <span className="text-white/40">{t('services.subtitle')}</span>
+          </h2>
+          <p className="text-white/50 max-w-2xl mx-auto">
+            {t('services.desc')}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Main Service Card */}
+          <motion.div 
+            whileHover={{ y: -5 }}
+            className="md:col-span-1 glass p-8 rounded-[2rem] flex flex-col justify-between group"
+          >
+            <div>
+              <div className="w-12 h-12 bg-brand-blue/20 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-blue transition-colors">
+                <Snowflake className="text-brand-blue group-hover:text-white" />
+              </div>
+              <h3 className="text-2xl font-bold mb-4">{t('services.coldRooms.title')}</h3>
+              <p className="text-white/50 text-sm leading-relaxed">
+                {t('services.coldRooms.desc')}
+              </p>
+            </div>
+            <div className="mt-8 pt-8 border-t border-white/5">
+              <img src="https://picsum.photos/seed/coldroom/400/300" className="rounded-2xl w-full object-cover h-48" referrerPolicy="no-referrer" />
+            </div>
+          </motion.div>
+
+          {/* Secondary Cards Column */}
+          <div className="md:col-span-1 flex flex-col gap-6">
+            <motion.div 
+              whileHover={{ y: -5 }}
+              className="glass p-8 rounded-[2rem] flex-1 group"
+            >
+              <div className="w-12 h-12 bg-brand-blue/20 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-blue transition-colors">
+                <ShieldCheck className="text-brand-blue group-hover:text-white" />
+              </div>
+              <h3 className="text-2xl font-bold mb-4">{t('services.installation.title')}</h3>
+              <p className="text-white/50 text-sm">
+                {t('services.installation.desc')}
+              </p>
+              <div className="mt-6 flex items-center justify-center">
+                 <img src="https://picsum.photos/seed/install/300/300" className="rounded-full w-32 h-32 object-cover border-4 border-white/5" referrerPolicy="no-referrer" />
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Stats/Rating Card */}
+          <motion.div 
+            whileHover={{ y: -5 }}
+            className="md:col-span-1 glass p-8 rounded-[2rem] bg-brand-blue/5 border-brand-blue/20 flex flex-col justify-center items-center text-center"
+          >
+            <div className="inline-block px-4 py-1 rounded-full bg-brand-blue text-[10px] font-bold uppercase tracking-widest mb-8">
+              {t('services.stats.badge')}
+            </div>
+            <div className="text-8xl font-bold tracking-tighter text-brand-blue mb-4">{t('services.stats.title')}</div>
+            <p className="text-lg font-medium mb-2">{t('services.stats.subtitle')}</p>
+            <p className="text-white/40 text-xs max-w-[200px]">
+              {t('services.stats.desc')}
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Process = () => {
+  const { t } = useTranslation();
+  const steps = [
+    {
+      title: t('process.steps.0.title'),
+      desc: t('process.steps.0.desc'),
+      icon: <Factory className="w-6 h-6" />
+    },
+    {
+      title: t('process.steps.1.title'),
+      desc: t('process.steps.1.desc'),
+      icon: <Zap className="w-6 h-6" />
+    },
+    {
+      title: t('process.steps.2.title'),
+      desc: t('process.steps.2.desc'),
+      icon: <Headphones className="w-6 h-6" />
+    }
+  ];
+
+  return (
+    <section id="whyus" className="py-24 bg-white/[0.02]">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">{t('process.title')}</h2>
+          <p className="text-white/50 max-w-2xl mx-auto">
+            {t('process.desc')}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          {steps.map((step, idx) => (
+            <div key={idx} className="relative group">
+              <div className="w-16 h-16 bg-brand-blue rounded-2xl flex items-center justify-center mb-8 shadow-lg shadow-brand-blue/20 group-hover:scale-110 transition-transform">
+                {step.icon}
+              </div>
+              <h3 className="text-2xl font-bold mb-4">{step.title}</h3>
+              <p className="text-white/50 leading-relaxed">{step.desc}</p>
+              {idx < 2 && (
+                <div className="hidden lg:block absolute top-8 left-full w-full h-[1px] bg-gradient-to-r from-brand-blue to-transparent -translate-x-4" />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const FeaturesGrid = () => {
+  const { t } = useTranslation();
+  const features = [
+    { title: t('features.items.0.title'), desc: t('features.items.0.desc'), icon: <ShieldCheck /> },
+    { title: t('features.items.1.title'), desc: t('features.items.1.desc'), icon: <Zap /> },
+    { title: t('features.items.2.title'), desc: t('features.items.2.desc'), icon: <Snowflake /> },
+    { title: t('features.items.3.title'), desc: t('features.items.3.desc'), icon: <Truck /> },
+    { title: t('features.items.4.title'), desc: t('features.items.4.desc'), icon: <Factory /> },
+    { title: t('features.items.5.title'), desc: t('features.items.5.desc'), icon: <Headphones /> },
+  ];
+
+  return (
+    <section className="py-24 lg:py-32">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="mb-16">
+          <h2 className="text-4xl font-bold mb-4">{t('features.title')}</h2>
+          <p className="text-white/50">{t('features.desc')}</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-16">
+          {features.map((f, i) => (
+            <div key={i} className="flex flex-col gap-4">
+              <div className="w-12 h-12 rounded-full bg-brand-blue/10 flex items-center justify-center text-brand-blue">
+                {f.icon}
+              </div>
+              <h3 className="text-xl font-bold">{f.title}</h3>
+              <p className="text-white/50 text-sm leading-relaxed">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const FAQ = () => {
+  const { t } = useTranslation();
+  const faqs = t('faq.items', { returnObjects: true }) as { q: string, a: string }[];
+
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  return (
+    <section id="faq" className="py-24 bg-brand-blue/5">
+      <div className="max-w-3xl mx-auto px-6">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-bold mb-4">{t('faq.title')}</h2>
+          <p className="text-white/50">{t('faq.desc')}</p>
+        </div>
+
+        <div className="space-y-4">
+          {faqs.map((faq, i) => (
+            <div key={i} className="glass rounded-2xl overflow-hidden">
+              <button 
+                className="w-full p-6 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+                onClick={() => setOpenIdx(openIdx === i ? null : i)}
+              >
+                <span className="font-bold">{faq.q}</span>
+                <ChevronDown className={`w-5 h-5 transition-transform ${openIdx === i ? "rotate-180" : ""}`} />
+              </button>
+              {openIdx === i && (
+                <div className="px-6 pb-6 text-white/60 text-sm leading-relaxed animate-in fade-in slide-in-from-top-2">
+                  {faq.a}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Footer = () => {
+  const { t } = useTranslation();
+  return (
+    <footer className="pt-24 pb-12 border-t border-white/5 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2 mb-6">
+              <div className="w-8 h-8 bg-brand-blue rounded flex items-center justify-center">
+                <Snowflake className="text-white w-5 h-5" />
+              </div>
+              <span className="text-xl font-bold tracking-tighter font-display uppercase">REFRID</span>
+            </div>
+            <p className="text-white/40 max-w-sm text-sm leading-relaxed">
+              {t('footer.desc')}
+            </p>
+          </div>
+          
+          <div>
+            <h4 className="font-bold mb-6">{t('footer.company')}</h4>
+            <ul className="space-y-4 text-sm text-white/50">
+              {(t('footer.links', { returnObjects: true }) as string[]).map((link: string, i: number) => (
+                <li key={i}><a href="#" className="hover:text-brand-blue transition-colors">{link}</a></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-bold mb-6">{t('footer.contact')}</h4>
+            <ul className="space-y-4 text-sm text-white/50">
+              <li>{t('footer.address')}</li>
+              <li>+213 (0) 555 00 00 00</li>
+              <li>contact@refrid.dz</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="relative">
+          <h2 className="text-[15vw] font-bold tracking-tighter text-white/[0.02] leading-none select-none">
+            #REFRIGERATION
+          </h2>
+          <div className="absolute bottom-0 left-0 right-0 flex flex-col md:flex-row justify-between items-center py-8 border-t border-white/5 text-[10px] text-white/30 uppercase tracking-widest">
+            <span>{t('footer.rights')}</span>
+            <span>{t('footer.crafted')}</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
 
 // --- Main App ---
 
 export default function App() {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+
   return (
-    <div className="dark min-h-screen bg-slate-950 text-slate-200 selection:bg-blue-500 selection:text-white">
+    <div className="min-h-screen bg-brand-dark text-white selection:bg-brand-blue selection:text-white" dir={isRtl ? 'rtl' : 'ltr'}>
       <Navbar />
+      
+      {/* Main Hero */}
+      <HeroGeometric 
+        badge={t('hero.badge')}
+        title1={t('hero.title1')}
+        title2={t('hero.title2')}
+        subtitle={t('hero.desc')}
+      />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <AuroraBackground className="h-auto py-20 lg:py-32">
-          <LampContainer className="min-h-screen pt-32 bg-transparent">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-50">
-              <div className="flex flex-col items-center text-center">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.3 }}
-                  className="max-w-4xl"
-                >
-                  <div className="inline-flex items-center space-x-2 bg-blue-600/10 border border-blue-500/20 px-3 py-1 rounded-full mb-6">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                    </span>
-                    <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">Premium Security Integrator</span>
-                  </div>
-                  <h1 className="text-5xl lg:text-8xl font-extrabold text-white leading-tight mb-6">
-                    Fuel your performance <br />
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">
-                      every day
-                    </span>
-                  </h1>
-                  <p className="text-lg text-slate-400 mb-10 leading-relaxed">
-                    NGT Meziani provides complete security and IT infrastructure solutions for businesses and institutions across Algeria. We study, design, install, and maintain your peace of mind.
-                  </p>
-                  <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-12">
-                    <a href="#contact" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-center transition-all flex items-center justify-center group">
-                      Request a Quote
-                      <ArrowRight size={20} className="ml-2 group-hover:translate-x-1 transition-transform" />
-                    </a>
-                    <a href="#services" className="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-white px-8 py-4 rounded-xl font-bold text-center transition-all">
-                      Our Services
-                    </a>
-                  </div>
-                </motion.div>
-              </div>
+      <Logos />
+      
+      {/* Feature Showcase */}
+      <div className="bg-brand-dark relative overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-brand-blue/5 blur-[120px] rounded-full pointer-events-none" />
+        <HeroSection 
+          badge={t('hero.subtitle')}
+          title={t('hero.title1') + " " + t('hero.title2')}
+          description={t('hero.desc')}
+          primaryCta={t('hero.getStarted')}
+          secondaryCta={t('nav.quote')}
+          stats={[
+            { value: "14+", label: t('services.stats.subtitle') },
+            { value: "58", label: t('stats.wilayas') },
+            { value: "100%", label: t('stats.reliability') },
+          ]}
+        />
+      </div>
 
-              <div className="w-full">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.8, delay: 0.5 }}
-                  className="relative w-full"
-                >
-                  <ContainerScroll
-                    titleComponent={
-                      <div className="mb-10">
-                        <h2 className="text-2xl md:text-5xl font-bold text-white mb-4">
-                          The Future of <span className="text-blue-500">Smart Infrastructure</span>
-                        </h2>
-                        <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-                          Experience the next generation of integrated security and network management.
-                        </p>
-                      </div>
-                    }
-                  >
-                    <img
-                      src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=1400"
-                      alt="Cybersecurity and Tech Infrastructure"
-                      className="mx-auto rounded-2xl object-cover h-full w-full object-center"
-                      draggable={false}
-                      referrerPolicy="no-referrer"
-                    />
-                  </ContainerScroll>
-                </motion.div>
-              </div>
-            </div>
-          </LampContainer>
-        </AuroraBackground>
-      </section>
-
-      {/* Services Section */}
-      <section id="services" className="py-24 bg-slate-950 relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-sm font-bold text-blue-500 uppercase tracking-[0.3em] mb-4">What We Do</h2>
-            <h3 className="text-3xl lg:text-5xl font-bold text-white mb-6">Complete Tech Solutions</h3>
-            <p className="text-slate-400 max-w-2xl mx-auto">
-              From initial study to long-term maintenance, we provide end-to-end integration for your security and infrastructure needs.
+      <ServicesBento />
+      <Process />
+      <FeaturesGrid />
+      
+      {/* CTA Section */}
+      <section className="py-24">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="glass p-12 md:p-20 rounded-[3rem] text-center relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-full bg-brand-blue/5 pointer-events-none" />
+            <h2 className="text-4xl md:text-6xl font-bold mb-8 tracking-tight relative z-10">
+              {t('cta.title')} <br />
+              <span className="text-brand-blue">{t('cta.highlight')}</span>
+            </h2>
+            <p className="text-white/50 max-w-xl mx-auto mb-10 relative z-10">
+              {t('cta.desc')}
             </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <ServiceCard 
-              icon={Lock}
-              title="Security Systems"
-              colorClass="bg-blue-600"
-              items={["Video Surveillance (CCTV)", "Access Control Systems", "Intrusion Detection", "Biometric Solutions"]}
-            />
-            <ServiceCard 
-              icon={Network}
-              title="IT & Network"
-              colorClass="bg-indigo-600"
-              items={["Network Infrastructure", "WiFi & Wireless Systems", "IP Telephony (VoIP)", "Server Management"]}
-            />
-            <ServiceCard 
-              icon={Flame}
-              title="Safety Systems"
-              colorClass="bg-red-600"
-              items={["Fire Detection", "Emergency Alarms", "Safety Audits", "Automatic Extinguishing"]}
-            />
-            <ServiceCard 
-              icon={Cpu}
-              title="Smart Tech"
-              colorClass="bg-emerald-600"
-              items={["Building Automation", "Cybersecurity Solutions", "Solar Energy Systems", "Smart Infrastructure"]}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us */}
-      <section id="why-us" className="py-24 bg-slate-900/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-sm font-bold text-blue-500 uppercase tracking-[0.3em] mb-4">Why Choose Us</h2>
-              <h3 className="text-3xl lg:text-5xl font-bold text-white mb-8">Premium Integration & Professional Expertise</h3>
-              <p className="text-slate-400 mb-12 leading-relaxed">
-                We don't just sell hardware. We provide a full-service experience that ensures your systems are perfectly adapted to your specific environment and business needs.
-              </p>
-              
-              <div className="grid sm:grid-cols-2 gap-8">
-                <Feature 
-                  icon={Clock}
-                  title="20+ Years Experience"
-                  desc="Founded around 2000, we have deep roots in the Algerian tech market."
-                />
-                <Feature 
-                  icon={Award}
-                  title="Certified Equipment"
-                  desc="We only use high-quality, certified hardware from global leaders."
-                />
-                <Feature 
-                  icon={Wrench}
-                  title="Full Lifecycle"
-                  desc="Study, planning, installation, and dedicated maintenance support."
-                />
-                <Feature 
-                  icon={Zap}
-                  title="Custom Solutions"
-                  desc="Tailored systems for schools, factories, offices, and shops."
-                />
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 p-8 lg:p-12 rounded-3xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 opacity-10">
-                <Shield size={200} className="text-blue-500" />
-              </div>
-              <h4 className="text-2xl font-bold text-white mb-6 relative z-10">Our Advantage</h4>
-              <div className="space-y-6 relative z-10">
-                <div className="bg-slate-950/50 p-6 rounded-2xl border border-slate-800">
-                  <h5 className="text-blue-400 font-bold mb-2">After-Sales Service (SAV)</h5>
-                  <p className="text-sm text-slate-400">Our biggest strength. We provide ongoing maintenance, technical support, and staff training after every installation.</p>
-                </div>
-                <div className="bg-slate-950/50 p-6 rounded-2xl border border-slate-800">
-                  <h5 className="text-blue-400 font-bold mb-2">Technical Team</h5>
-                  <p className="text-sm text-slate-400">Qualified engineers and technicians capable of handling the most complex integration projects.</p>
-                </div>
-                <div className="bg-slate-950/50 p-6 rounded-2xl border border-slate-800">
-                  <h5 className="text-blue-400 font-bold mb-2">B2B Focus</h5>
-                  <p className="text-sm text-slate-400">Specialized solutions for government projects, large institutions, and private enterprises.</p>
-                </div>
-              </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10">
+              <button className="bg-white text-brand-dark px-8 py-4 rounded-full font-bold hover:bg-brand-blue hover:text-white transition-all">
+                {t('cta.quote')}
+              </button>
+              <button className="glass px-8 py-4 rounded-full font-bold hover:bg-white/10 transition-all">
+                {t('cta.support')}
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* About Section */}
-      <section id="about" className="py-24 bg-slate-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-blue-900/20 to-indigo-900/20 border border-blue-500/20 rounded-[3rem] p-8 lg:p-20 text-center">
-            <h2 className="text-3xl lg:text-5xl font-bold text-white mb-8">About NGT Meziani</h2>
-            <p className="text-xl text-slate-300 max-w-4xl mx-auto leading-relaxed mb-12">
-              NGT Meziani is a leading Algerian company specializing in advanced security systems and IT infrastructure solutions. With over 20 years of experience, we provide complete services including design, installation, and maintenance of surveillance systems, access control, fire detection, and network solutions.
-            </p>
-            <div className="flex flex-wrap justify-center gap-8">
-              <div className="flex items-center space-x-2">
-                <MapPin className="text-blue-500" />
-                <span className="text-white font-medium">Algiers & Biskra, Algeria</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Clock className="text-blue-500" />
-                <span className="text-white font-medium">Founded ~2000</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Shield className="text-blue-500" />
-                <span className="text-white font-medium">EURL Private Company</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="py-24 bg-slate-900/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16">
-            <div>
-              <h2 className="text-sm font-bold text-blue-500 uppercase tracking-[0.3em] mb-4">Contact Us</h2>
-              <h3 className="text-3xl lg:text-5xl font-bold text-white mb-8">Ready to Secure Your Future?</h3>
-              <p className="text-slate-400 mb-12">
-                Get in touch with our experts for a professional study of your project. We provide customized quotes adapted to your specific requirements.
-              </p>
-              
-              <div className="space-y-8">
-                <div className="flex items-center space-x-4">
-                  <div className="bg-blue-600/20 p-4 rounded-full">
-                    <Phone className="text-blue-500" />
-                  </div>
-                  <div>
-                    <div className="text-slate-400 text-sm">Call Us</div>
-                    <div className="text-white font-bold text-lg">+213 (0) 21 XX XX XX</div>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="bg-blue-600/20 p-4 rounded-full">
-                    <Mail className="text-blue-500" />
-                  </div>
-                  <div>
-                    <div className="text-slate-400 text-sm">Email Us</div>
-                    <div className="text-white font-bold text-lg">contact@ngtmeziani.dz</div>
-                  </div>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="bg-blue-600/20 p-4 rounded-full">
-                    <MapPin className="text-blue-500" />
-                  </div>
-                  <div>
-                    <div className="text-slate-400 text-sm">Visit Us</div>
-                    <div className="text-white font-bold text-lg">Algiers & Biskra, Algeria</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl">
-              <form className="space-y-6">
-                <div className="grid sm:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-400">Full Name</label>
-                    <input type="text" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:border-blue-500 outline-none transition-colors" placeholder="John Doe" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-slate-400">Company</label>
-                    <input type="text" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:border-blue-500 outline-none transition-colors" placeholder="Your Business" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-400">Email Address</label>
-                  <input type="email" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:border-blue-500 outline-none transition-colors" placeholder="john@company.com" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-400">Service Required</label>
-                  <select className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:border-blue-500 outline-none transition-colors appearance-none">
-                    <option>Security Systems (CCTV, Access Control)</option>
-                    <option>IT & Network Infrastructure</option>
-                    <option>Fire Detection & Safety</option>
-                    <option>Smart Building / Automation</option>
-                    <option>Maintenance / SAV</option>
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-slate-400">Message</label>
-                  <textarea rows={4} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:border-blue-500 outline-none transition-colors" placeholder="Tell us about your project..."></textarea>
-                </div>
-                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-900/20">
-                  Send Request
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-slate-950 border-t border-slate-900 pt-20 pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-            <div className="col-span-2">
-              <div className="flex flex-col mb-6">
-                <span className="text-2xl font-bold tracking-tighter text-white">
-                  NGT <span className="text-blue-500">MEZIANI</span>
-                </span>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-medium leading-none">
-                  New Génération Technologie
-                </span>
-              </div>
-              <p className="text-slate-400 max-w-md mb-8">
-                Leading integrator of security and IT solutions in Algeria. We provide innovative technology to secure businesses, institutions, and infrastructure.
-              </p>
-              <div className="flex space-x-4">
-                {/* Social icons could go here */}
-              </div>
-            </div>
-            
-            <div>
-              <h4 className="text-white font-bold mb-6">Quick Links</h4>
-              <ul className="space-y-4 text-slate-400 text-sm">
-                <li><a href="#" className="hover:text-blue-500 transition-colors">Home</a></li>
-                <li><a href="#services" className="hover:text-blue-500 transition-colors">Services</a></li>
-                <li><a href="#why-us" className="hover:text-blue-500 transition-colors">Why Choose Us</a></li>
-                <li><a href="#about" className="hover:text-blue-500 transition-colors">About Us</a></li>
-                <li><a href="#contact" className="hover:text-blue-500 transition-colors">Contact</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-white font-bold mb-6">Services</h4>
-              <ul className="space-y-4 text-slate-400 text-sm">
-                <li><a href="#services" className="hover:text-blue-500 transition-colors">Video Surveillance</a></li>
-                <li><a href="#services" className="hover:text-blue-500 transition-colors">Access Control</a></li>
-                <li><a href="#services" className="hover:text-blue-500 transition-colors">IT Infrastructure</a></li>
-                <li><a href="#services" className="hover:text-blue-500 transition-colors">Fire Detection</a></li>
-                <li><a href="#services" className="hover:text-blue-500 transition-colors">Cybersecurity</a></li>
-              </ul>
-            </div>
-          </div>
-          
-          <div className="border-t border-slate-900 pt-10 flex flex-col md:flex-row justify-between items-center text-slate-500 text-xs">
-            <p>© {new Date().getFullYear()} NGT Meziani (New Génération Technologie). All rights reserved.</p>
-            <div className="flex space-x-6 mt-4 md:mt-0">
-              <a href="#" className="hover:text-slate-300">Privacy Policy</a>
-              <a href="#" className="hover:text-slate-300">Terms of Service</a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <FAQ />
+      <Footer />
     </div>
   );
 }

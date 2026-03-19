@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+*.exe
+*.zip
+mingit/
+desktop.ini
+*.png
+metadata.json
